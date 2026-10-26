@@ -1,21 +1,40 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
+import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 
-// Fades/slides every `[data-reveal]` child of the section in when it scrolls into view.
+// Motion spec 04 — section reveals, scoped to one section:
+// - `[data-reveal]` fades up as it enters; `data-reveal="stagger"` animates its children instead.
+// - `[data-split]` headings rise line by line from a mask.
 export default function useReveal() {
   const scope = useRef(null)
 
   useGSAP(
     () => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('[data-reveal]', {
-          y: 40,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          stagger: 0.12,
-          scrollTrigger: { trigger: scope.current, start: 'top 75%' },
+        gsap.utils.toArray('[data-reveal]', scope.current).forEach((el) => {
+          const targets = el.dataset.reveal === 'stagger' ? el.children : el
+          gsap.from(targets, {
+            y: 60,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.1,
+            scrollTrigger: { trigger: el, start: 'top 80%' },
+          })
+        })
+
+        gsap.utils.toArray('[data-split]', scope.current).forEach((el) => {
+          SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            autoSplit: true,
+            onSplit: (self) =>
+              gsap.from(self.lines, {
+                yPercent: 100,
+                stagger: 0.1,
+                scrollTrigger: { trigger: el, start: 'top 85%' },
+              }),
+          })
         })
       })
     },
