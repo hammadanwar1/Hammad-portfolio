@@ -129,6 +129,25 @@ export const moreProjects = [
   { title: 'DOP Admin', summary: 'Web3 admin panel', url: 'dop-adminside.netlify.app', mock: 'dashboard', accent: '#738cff', to: '#141a40' },
 ]
 
+// The rest of the live links from the CV, listed compactly under the cards.
+export const archiveProjects = [
+  { title: 'Finer Funding', summary: 'Funding platform', url: 'finer-funding.vercel.app' },
+  { title: 'ForgeCPG', summary: 'Brand website', url: 'forgecpg.com' },
+  { title: 'Traqstock Agent', summary: 'Agent portal', url: 'agent.traqstock.com/login' },
+  { title: 'GEMS Creator', summary: 'Creator dashboard', url: 'gems-creatordashboard-test.netlify.app' },
+  { title: 'DOP Landing', summary: 'Web3 landing page', url: 'dop-landing-testing.netlify.app' },
+  { title: 'Trustless Reward', summary: 'Web3 rewards app', url: 'trustless-reward-testing.netlify.app' },
+  { title: 'OTSea Admin', summary: 'Admin panel', url: 'otsea-admin.netlify.app' },
+  { title: 'Legion Vesting', summary: 'Token vesting app', url: 'legionvestingweb.netlify.app' },
+  { title: 'Bluemoon', summary: 'Waitlist page', url: 'bluemoonwaitlist.netlify.app' },
+  { title: 'Black Mountain', summary: 'Investment website', url: 'black-mountain-investment.netlify.app' },
+  { title: 'Digital Tech', summary: 'Agency website', url: 'digitaltech12345.netlify.app' },
+  { title: 'HODLR', summary: 'Crypto landing page', url: 'hodlrlanding.netlify.app' },
+  { title: 'TeaSwap', summary: 'DeFi landing page', url: 'teaswap-landing.netlify.app' },
+  { title: 'Recy', summary: 'Web app', url: 'recy-seven.vercel.app' },
+  { title: 'HYDT', summary: 'Token landing page', url: 'hydt-landing.netlify.app' },
+]
+
 export const timeline = [
   { year: '2019', caption: 'Intermediate · Punjab Group' },
   { year: '2021', caption: 'ADP-WDD · Hamdard University' },

@@ -1343,6 +1343,95 @@ em {
   border-color: transparent;
 }
 
+/* All projects — compact links for the rest of the CV list */
+.archive {
+  margin-top: var(--stack);
+}
+
+.archive__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.archive__head h3 {
+  font: 600 24px/29px var(--font-display);
+  letter-spacing: -0.017em;
+}
+
+.archive__head span {
+  font: 400 13px/16px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.archive__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 22px;
+}
+
+.archive__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--line-1);
+  transition: border-color 0.35s;
+}
+
+.archive__item:hover {
+  border-color: rgb(217 176 97 / 0.35);
+}
+
+.archive__num {
+  flex: none;
+  font: 400 13px/16px var(--font-mono);
+  color: var(--gold);
+}
+
+.archive__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.archive__title {
+  font: 600 17px/21px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.archive__summary {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.archive__arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-4);
+  font-size: 14px;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.archive__item:hover .archive__arrow {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: transparent;
+}
+
 /* Browser mock (sizes in design px × --u) */
 .mock {
   --s: var(--u);
@@ -2209,7 +2298,8 @@ em {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .projects--more {
+  .projects--more,
+  .archive__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3061,6 +3151,19 @@ em {
     padding: 16px 24px;
     font-size: 15px;
     line-height: 18px;
+  }
+
+  .archive__list {
+    grid-template-columns: 1fr;
+  }
+
+  .archive__head h3 {
+    font-size: 22px;
+    line-height: 26px;
+  }
+
+  .archive__item {
+    padding: 16px 0;
   }
 
   /* Journey */

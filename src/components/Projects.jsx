@@ -5,7 +5,9 @@ import useReveal from '../hooks/useReveal.js'
 import SectionTitle from './SectionTitle.jsx'
 import BrowserMock from './BrowserMock.jsx'
 import Swap from './Swap.jsx'
-import { featuredProjects, moreProjects, profile } from '../data/content.js'
+import { archiveProjects, featuredProjects, moreProjects } from '../data/content.js'
+
+const total = featuredProjects.length + moreProjects.length + archiveProjects.length
 
 function ProjectCard({ project, index, featured }) {
   const href = `https://${project.url}`
@@ -52,8 +54,8 @@ function ProjectCard({ project, index, featured }) {
 
 function ViewAll({ className = '' }) {
   return (
-    <a href={profile.github} target="_blank" rel="noreferrer" className={`btn btn--ghost btn--md ${className}`}>
-      View all 23 projects&nbsp; ↗
+    <a href="#all-projects" className={`btn btn--ghost btn--md ${className}`}>
+      View all {total} projects&nbsp; ↓
     </a>
   )
 }
@@ -148,6 +150,29 @@ export default function Projects() {
         </div>
 
         <ViewAll className="m-only projects__view-all" />
+
+        <div id="all-projects" className="archive">
+          <div className="archive__head" data-reveal>
+            <h3>All projects</h3>
+            <span>{total} live links</span>
+          </div>
+          <ul className="archive__list" data-reveal="stagger">
+            {archiveProjects.map((p, i) => (
+              <li key={p.url}>
+                <a href={`https://${p.url}`} target="_blank" rel="noreferrer" className="archive__item">
+                  <span className="archive__num">
+                    {String(featuredProjects.length + moreProjects.length + i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="archive__text">
+                    <span className="archive__title">{p.title}</span>
+                    <span className="archive__summary">{p.summary}</span>
+                  </span>
+                  <span className="archive__arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )
