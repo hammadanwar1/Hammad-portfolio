@@ -6,6 +6,7 @@ import SectionTitle from './SectionTitle.jsx'
 import Seal from './Seal.jsx'
 import Swap from './Swap.jsx'
 import { aboutInfo, profile } from '../data/content.js'
+import portrait from '../assets/hammad.webp'
 
 export default function About() {
   const scope = useReveal()
@@ -47,13 +48,15 @@ export default function About() {
 
         <div className="about__row">
           <figure className="about__photo">
-            {/* TODO: replace with <img src="…" alt="Muhammad Hammad" /> (520 × 640). */}
-            <span className="about__photo-note">
-              Your photo here
-              <br />
-              <Swap d="(520 × 640)" m="(342 × 400)" />
-            </span>
-            <span className="about__monogram" aria-hidden="true">MH</span>
+            <img
+              className="about__img"
+              src={portrait}
+              alt={`${profile.name}, ${profile.role}`}
+              width="848"
+              height="1044"
+              loading="lazy"
+              decoding="async"
+            />
             <span className="badge about__location">
               <span className="badge__dot" />
               <Swap d={`Based in ${profile.location}`} m={profile.location} />

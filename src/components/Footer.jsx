@@ -9,7 +9,6 @@ const footerSocials = [
   { label: 'LinkedIn', href: profile.linkedin },
   { label: 'GitHub', href: profile.github },
   { label: 'WhatsApp', href: profile.whatsapp },
-  { label: 'Behance', href: profile.behance },
 ]
 
 const formatTime = (timeZone) =>
@@ -84,7 +83,7 @@ export default function Footer() {
             <p className="footer__heading">Contact</p>
             <a href={`tel:${profile.phone.replace(/\s/g, '')}`}>{profile.phone}</a>
             <span>{profile.location}</span>
-            <a href={profile.resumeUrl}>Download CV ↓</a>
+            <a href={profile.resumeUrl} download>Download CV ↓</a>
           </div>
         </div>
 

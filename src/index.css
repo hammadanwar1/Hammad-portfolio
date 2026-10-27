@@ -955,20 +955,30 @@ em {
   place-items: center;
 }
 
-.about__photo-note {
-  font: 400 14px/22px var(--font-mono);
-  color: rgb(245 237 219 / 0.6);
-  text-align: center;
+.about__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 15%;
 }
 
-.about__monogram {
+/* Blue light from the top-left (the card's design gradient) and a darker floor
+   so the badges stay readable over the portrait. */
+.about__photo::after {
+  content: '';
   position: absolute;
-  left: 7.7%;
-  top: 56.25%;
-  font: 700 220px/264px var(--font-display);
-  letter-spacing: -0.06em;
-  color: rgb(245 237 219 / 0.06);
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgb(64 102 229 / 0.38), rgb(64 102 229 / 0) 60%),
+    linear-gradient(180deg, rgb(10 18 38 / 0) 55%, rgb(10 18 38 / 0.7) 100%);
   pointer-events: none;
+}
+
+.about__photo .badge {
+  z-index: 1;
 }
 
 .about__location {
@@ -2098,6 +2108,8 @@ em {
   color: transparent;
   white-space: nowrap;
   width: max-content;
+  /* Negative tracking pulls the box in past the last glyph; pad it so the dot is painted. */
+  padding-right: 0.08em;
   user-select: none;
 }
 
@@ -2769,18 +2781,6 @@ em {
     border-radius: 24px;
   }
 
-  .about__photo-note {
-    font-size: 12px;
-    line-height: 19px;
-  }
-
-  .about__monogram {
-    left: 20px;
-    top: 57.5%;
-    font-size: 150px;
-    line-height: 180px;
-  }
-
   .about__location,
   .about__open {
     left: 16px;
@@ -3373,10 +3373,11 @@ em {
     line-height: 15px;
   }
 
+  /* Scale with the viewport so the full "HAMMAD." fits inside the gutters. */
   .footer__wordmark {
-    font-size: 96px;
-    line-height: 77px;
-    letter-spacing: -0.05em;
+    font-size: calc((100vw - 2 * var(--gutter)) / 4.05);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
   }
 
   .footer__bar {

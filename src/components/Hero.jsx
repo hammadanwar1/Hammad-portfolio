@@ -104,7 +104,7 @@ export default function Hero() {
 
           <div className="hero__actions">
             <a href="#work" className="btn btn--primary btn--lg">View my work&nbsp; →</a>
-            <a href={profile.resumeUrl} className="btn btn--ghost btn--lg">Download CV&nbsp; ↓</a>
+            <a href={profile.resumeUrl} className="btn btn--ghost btn--lg" download>Download CV&nbsp; ↓</a>
           </div>
         </div>
 

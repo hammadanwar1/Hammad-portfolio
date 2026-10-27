@@ -8,11 +8,10 @@ export const profile = {
   phone: '+92 308 7436714',
   location: 'Islamabad, Pakistan',
   timezone: 'Asia/Karachi',
-  // TODO: point these at the real profiles / CV file.
-  resumeUrl: '#',
-  linkedin: '#',
-  github: '#',
-  behance: '#',
+  // Served from public/.
+  resumeUrl: `${import.meta.env.BASE_URL}Muhammad_Hammad_CV.pdf`,
+  linkedin: 'https://www.linkedin.com/in/muhammad-hammad-06835224b/',
+  github: 'https://github.com/hammadanwar1',
   whatsapp: 'https://wa.me/923087436714',
 }
 
