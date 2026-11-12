@@ -1,3 +1,12 @@
+import joniAiShot from '../assets/projectspreview/joni.ai preview img.png'
+import joniAppShot from '../assets/projectspreview/joni.app preview img.png'
+import bitcastShot from '../assets/projectspreview/bitcast preview img.png'
+import elevateShot from '../assets/projectspreview/elevatetoken preview img.png'
+import traqstockShot from '../assets/projectspreview/trackstock preview img.png'
+import stablenftShot from '../assets/projectspreview/stablenft preview img.png'
+import dopAdminShot from '../assets/projectspreview/Dopadmin preview img.png'
+import cabayoShot from '../assets/projectspreview/cabayo preview img.png'
+
 // Copy and data from the Figma designs (Desktop 1440 / Mobile 390).
 // `short` fields hold the shorter copy used in the mobile design.
 
@@ -95,6 +104,7 @@ export const strengths = [
 ]
 
 // `mock` picks the browser preview layout; `from`/`to` are the preview gradient stops.
+// `image` is the preview screenshot; without it a live screenshot of `url` is used.
 export const featuredProjects = [
   {
     title: 'Joni.ai',
@@ -102,6 +112,7 @@ export const featuredProjects = [
     summaryShort: 'AI platform · Marketing site',
     tags: ['Next.js', 'GSAP', 'Responsive'],
     url: 'joni.ai',
+    image: joniAiShot,
     mock: 'landing',
     accent: '#4066e5',
     from: '#4066e5',
@@ -113,6 +124,7 @@ export const featuredProjects = [
     summaryShort: 'AI web app · Dashboard UI',
     tags: ['React.js', 'Dashboard', { label: 'Component System', short: 'UI System' }],
     url: 'app.joni.ai',
+    image: joniAppShot,
     mock: 'dashboard',
     accent: '#d9b061',
     from: '#d9b061',
@@ -121,12 +133,12 @@ export const featuredProjects = [
 ]
 
 export const moreProjects = [
-  { title: 'Bitcast UI', summary: 'Streaming platform UI', url: 'bitcastui.netlify.app', mock: 'landing', accent: '#fa734d', to: '#40140f' },
-  { title: 'Elevate Token', summary: 'Crypto token landing', url: 'elevate-token-spk1.vercel.app', mock: 'landing', accent: '#4db2ff', to: '#0d1f40' },
-  { title: 'Cabayo Capital', summary: 'Investment website', url: 'cabayo-capital-oshz.vercel.app', mock: 'landing', accent: '#f2c759', to: '#33260d' },
-  { title: 'Traqstock', summary: 'Inventory SaaS dashboard', url: 'traqstock.netlify.app', mock: 'dashboard', accent: '#00d1a6', to: '#052e26' },
-  { title: 'StableNFT', summary: 'NFT marketplace frontend', summaryShort: 'NFT marketplace', url: 'stablenft.vercel.app', mock: 'landing', accent: '#d966ff', to: '#2e0f40' },
-  { title: 'DOP Admin', summary: 'Web3 admin panel', url: 'dop-adminside.netlify.app', mock: 'dashboard', accent: '#738cff', to: '#141a40' },
+  { title: 'Bitcast UI', summary: 'Streaming platform UI', url: 'bitcastui.netlify.app', image: bitcastShot, mock: 'landing', accent: '#fa734d', to: '#40140f' },
+  { title: 'Elevate Token', summary: 'Crypto token landing', url: 'elevate-token-spk1.vercel.app', image: elevateShot, mock: 'landing', accent: '#4db2ff', to: '#0d1f40' },
+  { title: 'Cabayo Capital', summary: 'Investment website', url: 'cabayo-capital-oshz.vercel.app', image: cabayoShot, mock: 'landing', accent: '#f2c759', to: '#33260d' },
+  { title: 'Traqstock', summary: 'Inventory SaaS dashboard', url: 'traqstock.netlify.app', image: traqstockShot, mock: 'dashboard', accent: '#00d1a6', to: '#052e26' },
+  { title: 'StableNFT', summary: 'NFT marketplace frontend', summaryShort: 'NFT marketplace', url: 'stablenft.vercel.app', image: stablenftShot, mock: 'landing', accent: '#d966ff', to: '#2e0f40' },
+  { title: 'DOP Admin', summary: 'Web3 admin panel', url: 'dop-adminside.netlify.app', image: dopAdminShot, mock: 'dashboard', accent: '#738cff', to: '#141a40' },
 ]
 
 // The rest of the live links from the CV, listed compactly under the cards.

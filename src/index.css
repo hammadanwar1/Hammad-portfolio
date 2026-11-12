@@ -1611,6 +1611,43 @@ em {
   background: var(--accent);
 }
 
+/* Live site screenshot, covering everything below the browser bar. */
+.mock > .mock__shot {
+  position: absolute;
+  top: calc(33 * var(--s));
+  left: 0;
+  width: 100%;
+  height: calc(100% - 33 * var(--s));
+  object-fit: cover;
+  object-position: top center;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.mock > .mock__shot.is-loaded {
+  opacity: 1;
+}
+
+/* Local screenshot: height follows the image (~268u for the ~2.1:1 shots) so nothing is
+   cropped; placed near the middle of the ~410u-tall preview with room for the scroll drift.
+   (No CSS `translate` here: GSAP folds it into its own transform and drops it.) */
+.mock.mock--image,
+.project:not(.project--featured) .mock.mock--image {
+  top: calc(62 * var(--s));
+  height: auto;
+}
+
+.mock--image > .mock__bar {
+  position: relative;
+}
+
+.mock--image > .mock__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Experience & education */
 .timeline {
   position: relative;

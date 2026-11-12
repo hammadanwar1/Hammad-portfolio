@@ -1,8 +1,32 @@
+import { useState } from 'react'
+
 // Stylised browser window used as a project preview. All sizes are in the design's
 // 492 × 321 px grid, multiplied by the preview's `--u` unit so it scales with the card.
+// A live screenshot of the site is layered over the illustrated skeleton; the skeleton
+// stays visible while the screenshot loads and remains as a fallback if it fails.
 const bars = [24, 60, 38, 73, 51, 29, 65, 42, 78, 56]
 
-export default function BrowserMock({ url, variant, accent }) {
+const screenshotUrl = (url) => `https://image.thum.io/get/width/1000/crop/760/https://${url}`
+
+export default function BrowserMock({ url, variant, accent, image }) {
+  const [status, setStatus] = useState('loading')
+  const src = image ?? screenshotUrl(url)
+
+  // Local screenshot: the window sizes itself to the image so it is shown in full.
+  if (image) {
+    return (
+      <div className="mock mock--image" style={{ '--accent': accent }} aria-hidden="true">
+        <div className="mock__bar">
+          <span className="dot dot--red" />
+          <span className="dot dot--yellow" />
+          <span className="dot dot--green" />
+          <span className="mock__url">{url}</span>
+        </div>
+        <img className="mock__img" src={image} alt="" loading="lazy" decoding="async" />
+      </div>
+    )
+  }
+
   return (
     <div className={`mock mock--${variant}`} style={{ '--accent': accent }} aria-hidden="true">
       <div className="mock__bar">
@@ -46,6 +70,18 @@ export default function BrowserMock({ url, variant, accent }) {
             <span />
           </div>
         </>
+      )}
+
+      {status !== 'error' && (
+        <img
+          className={`mock__shot ${status === 'loaded' ? 'is-loaded' : ''}`}
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setStatus('loaded')}
+          onError={() => setStatus('error')}
+        />
       )}
     </div>
   )

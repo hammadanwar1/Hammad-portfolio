@@ -19,7 +19,7 @@ function ProjectCard({ project, index, featured }) {
     >
       <a href={href} target="_blank" rel="noreferrer" className="project__preview" tabIndex={-1} aria-hidden="true">
         <span className="project__glow" />
-        <BrowserMock url={project.url} variant={project.mock} accent={project.accent} />
+        <BrowserMock url={project.url} variant={project.mock} accent={project.accent} image={project.image} />
       </a>
 
       <div className="project__info">
