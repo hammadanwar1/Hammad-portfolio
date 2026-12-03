@@ -1,178 +1,160 @@
-import { useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import useReveal from '../hooks/useReveal.js'
-import SectionTitle from './SectionTitle.jsx'
-import BrowserMock from './BrowserMock.jsx'
-import Swap from './Swap.jsx'
 import { archiveProjects, featuredProjects, moreProjects } from '../data/content.js'
+import { SectionLabel } from './ui.jsx'
+import { pad } from '../lib/pad.js'
 
-const total = featuredProjects.length + moreProjects.length + archiveProjects.length
-
-function ProjectCard({ project, index, featured }) {
-  const href = `https://${project.url}`
-
-  return (
-    <article
-      className={`project ${featured ? 'project--featured' : ''}`}
-      style={{ '--from': project.from ?? project.accent, '--to': project.to }}
-    >
-      <a href={href} target="_blank" rel="noreferrer" className="project__preview" tabIndex={-1} aria-hidden="true">
-        <span className="project__glow" />
-        <BrowserMock url={project.url} variant={project.mock} accent={project.accent} image={project.image} />
-      </a>
-
-      <div className="project__info">
-        <div className="project__text">
-          <h3 className="project__title">
-            {featured && <span className="project__index">{String(index + 1).padStart(2, '0')}</span>}
-            {project.title}
-          </h3>
-          <p className="project__summary">
-            <Swap d={project.summary} m={project.summaryShort} />
-          </p>
-          {project.tags && (
-            <ul className="tags">
-              {project.tags.map((t) => {
-                const tag = typeof t === 'string' ? { label: t } : t
-                return (
-                  <li key={tag.label}>
-                    <Swap d={tag.label} m={tag.short} />
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
-        <a href={href} target="_blank" rel="noreferrer" className="project__arrow" aria-label={`Open ${project.title}`}>
-          ↗
-        </a>
-      </div>
-    </article>
-  )
-}
-
-function ViewAll({ className = '' }) {
-  return (
-    <a href="#all-projects" className={`btn btn--ghost btn--md ${className}`}>
-      View all {total} projects&nbsp; ↓
-    </a>
-  )
-}
+const projects = [...featuredProjects, ...moreProjects]
+const tagLabel = (t) => (typeof t === 'string' ? t : t.label)
+const href = (url) => `https://${url}`
 
 export default function Projects() {
   const scope = useReveal()
-  const [slide, setSlide] = useState(0)
 
-  // Mobile carousel: the dot follows the card nearest the left edge.
-  const onCarouselScroll = (e) => {
-    const el = e.currentTarget
-    const card = el.firstElementChild
-    if (!card) return
-    const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 0)
-    setSlide(Math.round(el.scrollLeft / step))
-  }
-
-  // Motion spec 07 — previews drift on scroll; on hover the mock zooms and the arrow spins.
   useGSAP(
-    (context, contextSafe) => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray('.mock').forEach((mock) =>
-          gsap.fromTo(
-            mock,
-            { yPercent: 8 },
-            { yPercent: -6, ease: 'none', scrollTrigger: { trigger: mock, scrub: true } },
-          ),
-        )
+    () => {
+      const mm = gsap.matchMedia()
 
-        const cleanups = gsap.utils.toArray('.project').map((card) => {
-          const mock = card.querySelector('.mock')
-          const arrow = card.querySelector('.project__arrow')
-          const enter = contextSafe(() => {
-            gsap.to(mock, { scale: 1.04, duration: 0.6, ease: 'power3.out' })
-            gsap.to(arrow, { rotate: 45, scale: 1.1, duration: 0.4, ease: 'power3.out' })
-          })
-          const leave = contextSafe(() => {
-            gsap.to(mock, { scale: 1, duration: 0.6, ease: 'power3.out' })
-            gsap.to(arrow, { rotate: 0, scale: 1, duration: 0.4, ease: 'power3.out' })
-          })
-          card.addEventListener('mouseenter', enter)
-          card.addEventListener('mouseleave', leave)
-          return () => {
-            card.removeEventListener('mouseenter', enter)
-            card.removeEventListener('mouseleave', leave)
-          }
+      // Desktop: the section pins and the cards travel sideways as you scroll down.
+      mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+        const track = scope.current.querySelector('.work__track')
+        const counter = scope.current.querySelector('.work__current')
+        const bar = scope.current.querySelector('.work__progress i')
+        const distance = () => track.scrollWidth - window.innerWidth
+
+        const slide = gsap.to(track, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.work__pin',
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const i = Math.min(projects.length, Math.floor(self.progress * projects.length) + 1)
+              counter.textContent = pad(i)
+              gsap.set(bar, { scaleX: self.progress })
+            },
+          },
         })
-        return () => cleanups.forEach((fn) => fn())
+
+        gsap.utils.toArray('.pcard', scope.current).forEach((card) => {
+          gsap.from(card, {
+            rotateY: -18,
+            scale: 0.9,
+            transformPerspective: 1200,
+            ease: 'none',
+            scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left right', end: 'left 55%', scrub: true },
+          })
+        })
+      })
+
+      // Mobile: cards simply rise in one by one.
+      mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray('.pcard', scope.current).forEach((card) => {
+          gsap.from(card, { y: 80, opacity: 0, scrollTrigger: { trigger: card, start: 'top 90%' } })
+        })
       })
     },
     { scope },
   )
 
   return (
-    <section id="work" ref={scope} className="section">
-      <span className="section-glow section-glow--right" aria-hidden="true" />
-      <span className="big-number" aria-hidden="true">03</span>
-
-      <div className="container">
-        <header className="section-head">
-          <SectionTitle
-            index="03"
-            label="Projects"
-            title={<>Selected work that<br /><em>ships</em> &amp; performs.</>}
-          />
-          <div className="d-only" data-reveal>
-            <ViewAll />
+    <section id="work" ref={scope} className="work">
+      <div className="work__pin">
+        <div className="container work__head">
+          <div>
+            <SectionLabel index="03">Selected work</SectionLabel>
+            <h2 className="title" data-split>
+              Projects that <em>ship</em>
+            </h2>
           </div>
-        </header>
+          <p className="work__counter" aria-hidden="true">
+            <span className="work__current">01</span>
+            <span> / {pad(projects.length)}</span>
+          </p>
+        </div>
 
-        <div className="projects projects--featured" data-reveal="stagger">
-          {featuredProjects.map((p, i) => (
-            <ProjectCard key={p.title} project={p} index={i} featured />
+        <div className="work__track">
+          {projects.map((p, i) => (
+            <a
+              key={p.title}
+              className="pcard"
+              href={href(p.url)}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="Visit ↗"
+              style={{ '--accent': p.accent, '--to': p.to }}
+            >
+              <div className="pcard__media">
+                <div className="pcard__bar" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <span>{p.url}</span>
+                </div>
+                <div className="pcard__shot">
+                  <img src={p.image} alt={`${p.title} preview`} loading="lazy" />
+                </div>
+              </div>
+              <div className="pcard__info">
+                <span className="pcard__num">{pad(i + 1)}</span>
+                <div>
+                  <h3 className="pcard__title">{p.title}</h3>
+                  <p className="pcard__summary">{p.summary}</p>
+                </div>
+                <span className="pcard__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
+              {p.tags && (
+                <ul className="pcard__tags">
+                  {p.tags.map((t) => (
+                    <li key={tagLabel(t)}>{tagLabel(t)}</li>
+                  ))}
+                </ul>
+              )}
+            </a>
           ))}
-        </div>
 
-        <div className="more-head m-only">
-          <h3>More projects</h3>
-          <span>Swipe&nbsp; →</span>
-        </div>
-
-        <div className="projects projects--more" data-reveal="stagger" onScroll={onCarouselScroll}>
-          {moreProjects.map((p, i) => (
-            <ProjectCard key={p.title} project={p} index={i} />
-          ))}
-        </div>
-
-        <div className="carousel-dots m-only" aria-hidden="true">
-          {moreProjects.map((p, i) => (
-            <span key={p.title} className={i === slide ? 'is-active' : undefined} />
-          ))}
-        </div>
-
-        <ViewAll className="m-only projects__view-all" />
-
-        <div id="all-projects" className="archive">
-          <div className="archive__head" data-reveal>
-            <h3>All projects</h3>
-            <span>{total} live links</span>
+          <div className="work__end">
+            <p>
+              <b>23+</b> live projects &amp; counting
+            </p>
+            <span aria-hidden="true">↓</span>
           </div>
-          <ul className="archive__list" data-reveal="stagger">
-            {archiveProjects.map((p, i) => (
-              <li key={p.url}>
-                <a href={`https://${p.url}`} target="_blank" rel="noreferrer" className="archive__item">
-                  <span className="archive__num">
-                    {String(featuredProjects.length + moreProjects.length + i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="archive__text">
-                    <span className="archive__title">{p.title}</span>
-                    <span className="archive__summary">{p.summary}</span>
-                  </span>
-                  <span className="archive__arrow" aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
+
+        <div className="container">
+          <div className="work__progress" aria-hidden="true">
+            <i />
+          </div>
+        </div>
+      </div>
+
+      <div className="container archive">
+        <h3 className="archive__title" data-reveal>
+          More live projects <span>({archiveProjects.length})</span>
+        </h3>
+        <ul className="archive__list" data-reveal="stagger">
+          {archiveProjects.map((p, i) => (
+            <li key={p.url}>
+              <a className="archive__row" href={href(p.url)} target="_blank" rel="noreferrer" data-cursor="Open ↗">
+                <span className="archive__num">{pad(i + 1)}</span>
+                <span className="archive__name">{p.title}</span>
+                <span className="archive__summary">{p.summary}</span>
+                <span className="archive__url">{p.url}</span>
+                <span className="archive__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

@@ -1,22 +1,43 @@
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import useReveal from '../hooks/useReveal.js'
-import SectionTitle from './SectionTitle.jsx'
-import Swap from './Swap.jsx'
 import { processSteps, services } from '../data/content.js'
+import { SectionLabel } from './ui.jsx'
+import { pad } from '../lib/pad.js'
+
+const ICONS = ['</>', '◐', '∿']
 
 export default function Services() {
   const scope = useReveal()
 
-  // The glowing dot travels along the process line while the card is on screen.
   useGSAP(
     () => {
-      gsap.matchMedia().add('(min-width: 769px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.to('.process__mover', {
-          left: '100%',
-          xPercent: -100,
-          ease: 'none',
-          scrollTrigger: { trigger: '.process', start: 'top 85%', end: 'bottom 35%', scrub: true },
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        // Sticky stack: each card shrinks and dims as the next one slides over it.
+        const cards = gsap.utils.toArray('.scard', scope.current)
+        cards.slice(0, -1).forEach((card, i) => {
+          gsap.to(card.querySelector('.scard__inner'), {
+            scale: 0.9 + i * 0.03,
+            filter: 'brightness(0.55)',
+            ease: 'none',
+            scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 20%', scrub: true },
+          })
+        })
+
+        gsap.fromTo(
+          '.process__fill',
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: '.process', start: 'top 85%', end: 'bottom 55%', scrub: true },
+          },
+        )
+        gsap.from('.process__step', {
+          y: 40,
+          opacity: 0,
+          stagger: 0.12,
+          scrollTrigger: { trigger: '.process', start: 'top 85%' },
         })
       })
     },
@@ -24,49 +45,55 @@ export default function Services() {
   )
 
   return (
-    <section id="services" ref={scope} className="section">
-      <span className="section-glow section-glow--right" aria-hidden="true" />
-      <span className="big-number" aria-hidden="true">05</span>
-
+    <section id="services" ref={scope} className="section services">
       <div className="container">
-        <header className="section-head">
-          <SectionTitle index="05" label="What I do" title={<>How I can <em>help</em><br />your product.</>} />
-          <p className="section-head__text d-only" data-reveal>
-            From a Figma file to a live, animated website, I handle the full front-end journey with care for
-            every pixel.
+        <div className="section__head">
+          <div>
+            <SectionLabel index="05">Services</SectionLabel>
+            <h2 className="title" data-split>
+              What I <em>do</em> best
+            </h2>
+          </div>
+          <p className="section__intro" data-reveal>
+            From design handoff to the last micro-interaction — I own the front-end so your product looks and feels
+            exactly as designed.
           </p>
-        </header>
+        </div>
 
-        <div className="services" data-reveal="stagger">
+        <div className="stack">
           {services.map((s, i) => (
-            <article key={s.title} className={`service ${s.featured ? 'service--featured' : ''}`}>
-              <span className="service__index">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="service__title">{s.title}</h3>
-              <p className="service__text"><Swap d={s.text} m={s.short} /></p>
-              <ul className="service__points d-only">
-                {s.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
+            <article key={s.title} className={`scard ${s.featured ? 'scard--featured' : ''}`} style={{ '--i': i }}>
+              <div className="scard__inner spot">
+                <div className="scard__top">
+                  <span className="scard__num">{pad(i + 1)}</span>
+                  <span className="scard__icon" aria-hidden="true">
+                    {ICONS[i]}
+                  </span>
+                </div>
+                <h3 className="scard__title">{s.title}</h3>
+                <p className="scard__text">{s.text}</p>
+                <ul className="scard__points">
+                  {s.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
             </article>
           ))}
         </div>
 
-        <div className="process" data-reveal>
-          <p className="process__label">My process</p>
-          <div className="process__body">
-            <span className="process__line" aria-hidden="true">
-              <span className="process__mover" />
-            </span>
-            <ol className="process__steps">
-              {processSteps.map((step, i) => (
-                <li key={step} className="process__step">
-                  <span className="process__num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="process__name">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <div className="process">
+          <span className="process__rail" aria-hidden="true">
+            <span className="process__fill" />
+          </span>
+          <ol>
+            {processSteps.map((step, i) => (
+              <li key={step} className="process__step">
+                <span className="process__dot">{pad(i + 1)}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

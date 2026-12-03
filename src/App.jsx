@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import Preloader from './components/Preloader.jsx'
+import Background from './components/Background.jsx'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import Marquee from './components/Marquee.jsx'
@@ -12,13 +15,16 @@ import Cursor from './components/Cursor.jsx'
 import useSmoothScroll from './hooks/useSmoothScroll.js'
 
 export default function App() {
+  const [ready, setReady] = useState(false)
   useSmoothScroll()
 
   return (
     <>
+      <Preloader onDone={setReady} />
+      <Background />
       <Navbar />
       <main>
-        <Hero />
+        <Hero ready={ready} />
         <Marquee />
         <About />
         <Skills />

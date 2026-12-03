@@ -1,30 +1,36 @@
 import useMarquee from '../hooks/useMarquee.js'
-import { marqueeItems } from '../data/content.js'
+import { marqueeItems, strengths } from '../data/content.js'
 
-function Band({ variant, direction }) {
-  const track = useMarquee({ direction, velocity: true })
-  // Two copies so the loop is seamless; the second copy is hidden from screen readers.
-  const items = [...marqueeItems, ...marqueeItems]
-
+function Band({ items, direction, duration, velocity, variant }) {
+  const track = useMarquee({ direction, duration, velocity })
   return (
-    <div className={`band band--${variant}`} aria-hidden={variant === 'back' || undefined}>
-      <div ref={track} className="band__track">
-        {items.map((item, i) => (
-          <span key={i} className="band__item" aria-hidden={i >= marqueeItems.length || undefined}>
-            {item}
-            <span className="band__sep" aria-hidden="true">✦</span>
-          </span>
-        ))}
+    <div className={`marquee__band marquee__band--${variant}`}>
+      <div className="marquee__skew">
+        <div ref={track} className="marquee__track">
+          {[0, 1].map((k) => (
+            <ul key={k} className="marquee__group" aria-hidden={k === 1}>
+              {items.map((t) => (
+                <li key={t}>
+                  {t}
+                  <span className="marquee__star" aria-hidden="true">
+                    ✦
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </div>
   )
 }
 
+// Two crossing ribbons; the top one speeds up and skews with scroll velocity.
 export default function Marquee() {
   return (
-    <section className="marquee" aria-label="Technologies">
-      <Band variant="back" direction={1} />
-      <Band variant="front" direction={-1} />
+    <section className="marquee" aria-label="Technologies and strengths">
+      <Band items={strengths.map((s) => s.label)} direction={1} duration={40} variant="dark" />
+      <Band items={marqueeItems} direction={-1} duration={26} velocity variant="lime" />
     </section>
   )
 }

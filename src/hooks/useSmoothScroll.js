@@ -29,7 +29,9 @@ export default function useSmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    lenis = new Lenis({ anchors: true })
+    lenis = new Lenis({ anchors: true, lerp: 0.09 })
+    // The preloader holds the page still until its intro finishes.
+    if (document.documentElement.classList.contains('is-loading')) lenis.stop()
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (time) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)

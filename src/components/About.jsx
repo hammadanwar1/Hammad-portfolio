@@ -1,102 +1,73 @@
-import gsap from 'gsap'
-import { SplitText } from 'gsap/SplitText'
-import { useGSAP } from '@gsap/react'
 import useReveal from '../hooks/useReveal.js'
-import SectionTitle from './SectionTitle.jsx'
-import Seal from './Seal.jsx'
-import Swap from './Swap.jsx'
-import { aboutInfo, profile } from '../data/content.js'
-import portrait from '../assets/hammad.webp'
+import { profile, strengths } from '../data/content.js'
+import { Clock, Roll, SectionLabel } from './ui.jsx'
 
 export default function About() {
   const scope = useReveal()
 
-  // Motion spec 05 — statement words light up on scroll; the photo wipes up into view.
-  useGSAP(
-    () => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const split = SplitText.create('.about__statement', { type: 'words' })
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.2 },
-          {
-            opacity: 1,
-            stagger: 0.05,
-            ease: 'none',
-            scrollTrigger: { trigger: '.about__statement', start: 'top 75%', end: 'bottom 40%', scrub: true },
-          },
-        )
-
-        gsap.from('.about__photo', {
-          clipPath: 'inset(100% 0 0 0)',
-          scale: 1.2,
-          duration: 1.4,
-          scrollTrigger: { trigger: '.about__photo', start: 'top 80%' },
-        })
-      })
-    },
-    { scope },
-  )
-
   return (
-    <section id="about" ref={scope} className="section">
-      <span className="section-glow section-glow--right" aria-hidden="true" />
-      <span className="big-number" aria-hidden="true">01</span>
-
+    <section id="about" ref={scope} className="section about">
       <div className="container">
-        <SectionTitle index="01" label="About me" />
+        <SectionLabel index="01">About me</SectionLabel>
 
-        <div className="about__row">
-          <figure className="about__photo">
-            <img
-              className="about__img"
-              src={portrait}
-              alt={`${profile.name}, ${profile.role}`}
-              width="848"
-              height="1044"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="badge about__location">
-              <span className="badge__dot" />
-              <Swap d={`Based in ${profile.location}`} m={profile.location} />
-            </span>
-            <span className="badge about__open">
-              <span className="badge__dot badge__dot--pulse" />
-              Open to new roles
-            </span>
-          </figure>
+        <p className="about__statement" data-words>
+          I’m a front-end developer who turns Figma files into fast, pixel-perfect and <em>animated</em> web
+          experiences. Two years at Quecko Inc shipping React &amp; Next.js apps, dashboards and Web3 frontends —
+          with motion that makes products feel <em>premium</em>.
+        </p>
 
-          <Seal variant="about" className="about__seal">
-            2+
-            <br />
-            YEARS
-          </Seal>
-
-          <div className="about__content">
-            <p className="about__statement">
-              I turn ideas and Figma files into interfaces that are pixel-perfect, responsive and genuinely{' '}
-              <em>delightful</em> to use.
+        <div className="bento" data-reveal="stagger">
+          <article className="bento__card bento__card--exp spot">
+            <span className="bento__kicker">Experience</span>
+            <p className="bento__big">
+              2<span>+</span>
             </p>
+            <p className="bento__text">Years building production UIs as a Front-End UI Developer at Quecko Inc.</p>
+            <span className="bento__orb" aria-hidden="true" />
+          </article>
 
-            <p className="about__text" data-reveal>
-              For the past 2 years at Quecko Inc, I’ve been building React.js and Next.js landing pages,
-              dashboards, admin panels and Web3 frontends
-              <Swap
-                d=". My focus is UI development: clean component architecture, responsive layouts and smooth GSAP animations that make products feel premium."
-                m=", with smooth GSAP animations that make products feel premium."
-              />
+          <article className="bento__card spot">
+            <span className="bento__kicker">Shipped</span>
+            <p className="bento__big">
+              23<span>+</span>
             </p>
+            <p className="bento__text">Live projects — landing pages, dashboards &amp; dApps.</p>
+          </article>
 
-            <dl className="about__info" data-reveal="stagger">
-              {aboutInfo.map((item) => (
-                <div key={item.label} className="info-card">
-                  <dt>{item.label}</dt>
-                  <dd><Swap d={item.value} m={item.short} /></dd>
-                </div>
+          <article className="bento__card bento__card--place spot">
+            <span className="bento__kicker">Based in</span>
+            <p className="bento__title">{profile.location}</p>
+            <p className="bento__clock">
+              <Clock seconds /> <small>PKT</small>
+            </p>
+            <span className="bento__globe" aria-hidden="true" />
+          </article>
+
+          <article className="bento__card bento__card--status spot">
+            <span className="bento__kicker">Status</span>
+            <p className="bento__title">
+              <span className="pulse" aria-hidden="true" /> Open to opportunities
+            </p>
+            <a href={profile.resumeUrl} className="btn btn--ghost btn--sm" download data-magnetic>
+              <Roll>Grab my CV</Roll>
+              <span className="btn__arrow" aria-hidden="true">↓</span>
+            </a>
+          </article>
+
+          <article className="bento__card spot">
+            <span className="bento__kicker">Education</span>
+            <p className="bento__title">ADP — Web Design &amp; Development</p>
+            <p className="bento__text">Hamdard University, Islamabad · 2021 — 2023</p>
+          </article>
+
+          <article className="bento__card bento__card--strengths spot">
+            <span className="bento__kicker">What I bring</span>
+            <ul className="bento__pills">
+              {strengths.map((s) => (
+                <li key={s.label}>{s.label}</li>
               ))}
-            </dl>
-          </div>
+            </ul>
+          </article>
         </div>
       </div>
     </section>

@@ -1,152 +1,183 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import Swap from './Swap.jsx'
+import photo from '../assets/hammad.webp'
 import { heroChips, heroStats, profile } from '../data/content.js'
+import { scrambleTo } from '../lib/scramble.js'
+import { Roll } from './ui.jsx'
+import useFitText from '../hooks/useFitText.js'
 
-// Syntax-highlighted snippets shown in the hero code card (desktop / mobile).
-function CodeSnippet() {
-  return (
-    <>
-      <pre className="code-card__code d-only">
-        <code>
-          <span className="tok-obj">gsap</span>
-          <span className="tok-fn">.timeline</span>({'{'} defaults: {'{'} ease: <span className="tok-str">"expo.out"</span> {'}'} {'}'}){'\n'}
-          {'  '}<span className="tok-fn">.from</span>(<span className="tok-str">".headline .line"</span>, {'{'}{'\n'}
-          {'    '}yPercent: 110,{'\n'}
-          {'    '}duration: 1.2,{'\n'}
-          {'    '}stagger: 0.12{'\n'}
-          {'  '}{'}'}){'\n'}
-          {'  '}<span className="tok-fn">.from</span>(<span className="tok-str">".code-card"</span>, {'{'}{'\n'}
-          {'    '}y: 60, rotate: -6, opacity: 0{'\n'}
-          {'  '}{'}'}, <span className="tok-str">"-=0.8"</span>);
-        </code>
-      </pre>
-      <pre className="code-card__code m-only">
-        <code>
-          <span className="tok-obj">gsap</span>
-          <span className="tok-fn tok-fn--light">.from</span>(<span className="tok-str">".line"</span>, {'{'}{'\n'}
-          {'  '}yPercent: 110,{'\n'}
-          {'  '}stagger: 0.12,{'\n'}
-          {'  '}ease: <span className="tok-str">"expo.out"</span>{'\n'}
-          {'}'});
-        </code>
-      </pre>
-    </>
-  )
-}
+const ROLES = ['React interfaces', 'Next.js apps', 'GSAP motion', 'Web3 frontends', 'pixel-perfect UI']
 
-export default function Hero() {
+const chars = (word) =>
+  [...word].map((c, i) => (
+    <span key={i} className="char">
+      {c}
+    </span>
+  ))
+
+export default function Hero({ ready }) {
   const scope = useRef(null)
+  const intro = useRef(null)
+  const role = useRef(null)
+  const title = useFitText('.hero__row')
 
   useGSAP(
     () => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        // Motion spec 01 — page load intro.
-        gsap
-          .timeline({ delay: 0.15 })
-          .from('.status-chip', { y: 24, opacity: 0 }, 0.25)
-          .from('.hero__headline .line > span', { yPercent: 110, stagger: 0.12 }, 0.4)
-          .from('.hero__text, .hero__actions', { y: 30, opacity: 0, stagger: 0.15 }, 1)
-          .from('.code-card', { y: 80, rotate: -8, scale: 0.9, opacity: 0, duration: 1.4 }, 0.9)
-          .from('.chip', { scale: 0.6, opacity: 0, ease: 'back.out(2)', stagger: 0.15 }, 1.4)
-          .from('.hero__bottom', { y: 30, opacity: 0 }, 1.2)
+        // Intro, held until the preloader has wiped away.
+        intro.current = gsap
+          .timeline({ paused: true })
+          .from('.portrait', { clipPath: 'inset(100% 0% 0% 0% round 32px)', duration: 1.6, ease: 'expo.inOut' }, 0)
+          .from('.portrait img', { scale: 1.5, duration: 2.2 }, 0)
+          .from('.hero__title .char', { yPercent: 115, rotate: 10, stagger: 0.035, duration: 1.4 }, 0.15)
+          .from('.hero__star', { scale: 0, rotate: -180, duration: 1.4 }, 0.6)
+          .from('.hero__status, .hero__role, .hero__text, .hero__actions > *', { y: 40, opacity: 0, stagger: 0.08 }, 0.55)
+          .from('.hero__seal', { scale: 0, rotate: -120, duration: 1.4 }, 0.9)
+          .from('.hero__badge', { scale: 0, opacity: 0, ease: 'back.out(2)', stagger: 0.12, duration: 0.9 }, 1)
+          .from('.hero__card', { y: 40, opacity: 0 }, 1.1)
+          .from('.hero__bottom > *', { y: 30, opacity: 0, stagger: 0.1 }, 1.1)
+          .from('[data-count]', { textContent: 0, snap: { textContent: 1 }, duration: 2, ease: 'power2.out', stagger: 0.15 }, 1.1)
 
-        // Motion spec 02 — idle loops: chips bob, glow orbs breathe.
-        gsap.to('.chip', {
+        gsap.to('.hero__badge', {
           y: -14,
-          duration: 1.6,
+          duration: 1.8,
           ease: 'sine.inOut',
           yoyo: true,
           repeat: -1,
-          stagger: { each: 0.4, from: 'random' },
+          stagger: { each: 0.5, from: 'random' },
         })
-        gsap.to('.hero__glow', { scale: 1.18, duration: 2.5, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-      })
 
-      // …and the visual shifts with the mouse for depth (pointer devices only).
-      gsap.matchMedia().add('(hover: hover) and (prefers-reduced-motion: no-preference)', () => {
-        const onMove = (e) => {
-          const x = (e.clientX / window.innerWidth - 0.5) * 30
-          gsap.to('.hero__visual', { x, y: x * 0.4, duration: 1, ease: 'power3.out' })
-        }
-        window.addEventListener('mousemove', onMove)
-        return () => window.removeEventListener('mousemove', onMove)
+        // Scroll away: the two name rows slide apart, the portrait drifts and tilts.
+        gsap
+          .timeline({ scrollTrigger: { trigger: scope.current, start: 'top top', end: 'bottom top', scrub: true } })
+          .to('.hero__row--1', { xPercent: -12 }, 0)
+          .to('.hero__row--2', { xPercent: 10 }, 0)
+          .to('.hero__visual', { yPercent: 14, rotate: 3 }, 0)
+          .to('.hero__bottom', { opacity: 0, y: -40 }, 0)
       })
     },
     { scope },
   )
 
+  useEffect(() => {
+    if (!ready) return
+    intro.current?.play()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let i = 0
+    let cancel
+    const id = setInterval(() => {
+      i = (i + 1) % ROLES.length
+      cancel?.()
+      cancel = scrambleTo(role.current, ROLES[i])
+    }, 2800)
+    return () => {
+      clearInterval(id)
+      cancel?.()
+    }
+  }, [ready])
+
   return (
     <section id="home" ref={scope} className="hero">
-      <div className="hero__grid-lines" aria-hidden="true" />
-      <span className="hero__glow hero__glow--violet" aria-hidden="true" />
-      <span className="hero__glow hero__glow--gold" aria-hidden="true" />
-
       <div className="container hero__inner">
         <div className="hero__copy">
-          <p className="status-chip">
-            <span className="live-dot" aria-hidden="true" />
-            <Swap d="Available for freelance & full-time roles" m="Available for work" />
+          <p className="hero__status">
+            <span className="pulse" aria-hidden="true" />
+            Available for freelance &amp; full-time roles
           </p>
 
-          <h1 className="hero__headline headline">
-            <span className="line"><span>Crafting</span></span>
-            <span className="line"><span><em>interfaces</em> that</span></span>
-            <span className="line"><span>feel alive<b className="accent">.</b></span></span>
+          <h1 ref={title} className="hero__title" aria-label={profile.name}>
+            <span className="hero__row hero__row--1" aria-hidden="true">
+              <span className="hero__mask">{chars('Muhammad')}</span>
+            </span>
+            <span className="hero__row hero__row--2" aria-hidden="true">
+              <span className="hero__mask">{chars('Hammad')}</span>
+              <span className="hero__star">✦</span>
+            </span>
           </h1>
 
+          <p className="hero__role">
+            {profile.role} building
+            <span ref={role} className="hero__scramble">
+              {ROLES[0]}
+            </span>
+          </p>
+
           <p className="hero__text">
-            I’m {profile.name}, a {profile.role} with 2 years of experience turning Figma designs into
-            fast, pixel-perfect and animated web experiences
-            <Swap d=" with React, Next.js & GSAP." m="." />
+            2+ years turning Figma designs into fast, pixel-perfect and animated web experiences with React,
+            Next.js &amp; GSAP.
           </p>
 
           <div className="hero__actions">
-            <a href="#work" className="btn btn--primary btn--lg">View my work&nbsp; →</a>
-            <a href={profile.resumeUrl} className="btn btn--ghost btn--lg" download>Download CV&nbsp; ↓</a>
+            <a href="#work" className="btn btn--accent btn--lg" data-magnetic>
+              <Roll>View my work</Roll>
+              <span className="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a href={profile.resumeUrl} className="btn btn--ghost btn--lg" download data-magnetic>
+              <Roll>Download CV</Roll>
+              <span className="btn__arrow" aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
 
-        <div className="hero__visual" aria-hidden="true">
-          <div className="code-card">
-            <div className="code-card__header">
-              <span className="dot dot--red" />
-              <span className="dot dot--yellow" />
-              <span className="dot dot--green" />
-              <span className="code-card__file">hero.animation.js</span>
-            </div>
-            <CodeSnippet />
+        <div className="hero__visual">
+          <div className="portrait" data-tilt="14" data-cursor="Hi 👋">
+            <img src={photo} alt={`Portrait of ${profile.name}`} fetchPriority="high" />
+            <span className="portrait__shade" aria-hidden="true" />
+            <span className="portrait__shine" aria-hidden="true" />
+            <p className="portrait__tag">
+              <span className="pulse" aria-hidden="true" />
+              {profile.location}
+            </p>
           </div>
 
-          {heroChips.map((c) => (
-            <span key={c.label} className={`chip ${c.className}`}>
-              <span className={`chip__icon chip__icon--${c.tone}`}>✦</span>
-              <Swap d={c.label} m={c.short} />
+          <div className="hero__seal" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <path id="seal-path" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" />
+              </defs>
+              <text>
+                <textPath href="#seal-path" textLength="470">
+                  FRONT-END • UI DEVELOPER • REACT • GSAP •
+                </textPath>
+              </text>
+            </svg>
+            <span>✦</span>
+          </div>
+
+          {heroChips.map((c, i) => (
+            <span key={c.label} className={`hero__badge hero__badge--${i + 1}`} aria-hidden="true">
+              <i className={`tone--${c.tone}`}>✦</i>
+              {c.label}
             </span>
           ))}
-        </div>
 
-        <div className="hero__bottom">
-          <dl className="hero__stats">
-            {heroStats.map((s, i) => (
-              <div key={s.label} className="hero__stat-wrap">
-                {i > 0 && <span className="hero__divider" aria-hidden="true" />}
-                <div className="hero__stat">
-                  <dt><Swap d={s.label} m={s.short} /></dt>
-                  <dd>{s.value}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-
-          <a href="#about" className="scroll-cue">
-            <span className="scroll-cue__mouse" aria-hidden="true">
-              <span className="scroll-cue__wheel" />
-            </span>
-            Scroll to explore
-          </a>
+          <div className="hero__card" aria-hidden="true">
+            <small>Currently at</small>
+            <b>Quecko Inc</b>
+            <span>Oct 2024 — Present</span>
+          </div>
         </div>
+      </div>
+
+      <div className="container hero__bottom">
+        <dl className="hero__stats">
+          {heroStats.map((s) => (
+            <div key={s.label} className="hero__stat">
+              <dd>
+                <span data-count>{parseInt(s.value, 10)}</span>
+                <b>{s.value.replace(/\d+/, '')}</b>
+              </dd>
+              <dt>{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        <a href="#about" className="scroll-cue">
+          <span className="scroll-cue__line" aria-hidden="true" />
+          Scroll to explore
+        </a>
       </div>
     </section>
   )

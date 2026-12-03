@@ -1,109 +1,69 @@
-import { useEffect, useState } from 'react'
-import useMarquee from '../hooks/useMarquee.js'
-import Swap from './Swap.jsx'
+import { useRef } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { navLinks, profile } from '../data/content.js'
+import { scrollToHash } from '../hooks/useSmoothScroll.js'
+import { Clock, Roll } from './ui.jsx'
+import useFitText from '../hooks/useFitText.js'
 
-const year = new Date().getFullYear()
-
-const footerSocials = [
-  { label: 'LinkedIn', href: profile.linkedin },
-  { label: 'GitHub', href: profile.github },
-  { label: 'WhatsApp', href: profile.whatsapp },
-]
-
-const formatTime = (timeZone) =>
-  new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date())
-
-function useLocalTime(timeZone) {
-  const [time, setTime] = useState(() => formatTime(timeZone))
-
-  useEffect(() => {
-    const id = setInterval(() => setTime(formatTime(timeZone)), 30_000)
-    return () => clearInterval(id)
-  }, [timeZone])
-
-  return time
-}
-
-function CtaMarquee() {
-  const track = useMarquee({ duration: 28 })
-  const items = Array.from({ length: 6 })
-
-  return (
-    <a href={`mailto:${profile.email}`} className="cta-marquee" aria-label="Let’s work together — email me">
-      <span ref={track} className="cta-marquee__track" aria-hidden="true">
-        {items.map((_, i) => (
-          <span key={i} className={`cta-marquee__item ${i % 2 ? 'is-gold' : ''}`}>
-            Let’s work together
-            <span className="cta-marquee__star">✦</span>
-          </span>
-        ))}
-      </span>
-    </a>
-  )
-}
+const GIANT = 'HAMMAD'
+const YEAR = new Date().getFullYear()
 
 export default function Footer() {
-  const time = useLocalTime(profile.timezone)
+  const scope = useRef(null)
+  const giant = useFitText('.footer__giant-inner')
+
+  useGSAP(
+    () => {
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.footer__char', {
+          yPercent: 100,
+          ease: 'none',
+          stagger: 0.08,
+          scrollTrigger: { trigger: '.footer__giant', start: 'top bottom', end: 'bottom bottom', scrub: 1 },
+        })
+      })
+    },
+    { scope },
+  )
 
   return (
-    <footer className="footer">
-      <CtaMarquee />
-
-      <div className="footer__big">
-        <div className="container footer__cols">
-          <div className="footer__tagline">
-            <p className="footer__title">
-              Let’s make the web
-              <br />
-              feel <em>alive</em>.
-            </p>
-            <a href={`mailto:${profile.email}`} className="btn btn--primary btn--sm footer__mail d-only">
-              {profile.email}&nbsp; ↗
+    <footer ref={scope} className="footer">
+      <div className="container footer__top">
+        <p className="footer__pitch">
+          Got a design that needs to <em>move</em>? <br />I’m one message away.
+        </p>
+        <nav className="footer__nav" aria-label="Footer">
+          {navLinks.map((l) => (
+            <a key={l.href} href={l.href}>
+              <Roll>{l.label}</Roll>
             </a>
-          </div>
+          ))}
+        </nav>
+        <button type="button" className="footer__top-btn" onClick={() => scrollToHash('#home')} data-magnetic>
+          <span aria-hidden="true">↑</span>
+          <span className="sr-only">Back to top</span>
+        </button>
+      </div>
 
-          <nav className="footer__col" aria-label="Footer">
-            <p className="footer__heading">Navigation</p>
-            {navLinks.map((l) => (
-              <a key={l.href} href={l.href} className={l.href === '#experience' ? 'd-only' : undefined}>
-                {l.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="footer__col">
-            <p className="footer__heading">Socials</p>
-            {footerSocials.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
-            ))}
-          </div>
-
-          <div className="footer__col d-only">
-            <p className="footer__heading">Contact</p>
-            <a href={`tel:${profile.phone.replace(/\s/g, '')}`}>{profile.phone}</a>
-            <span>{profile.location}</span>
-            <a href={profile.resumeUrl} download>Download CV ↓</a>
-          </div>
-        </div>
-
-        <div className="container">
-          <p className="footer__wordmark" aria-hidden="true">HAMMAD.</p>
+      <div ref={giant} className="footer__giant" aria-hidden="true">
+        <div className="footer__giant-inner">
+          {[...GIANT].map((c, i) => (
+            <span key={i} className="footer__char">
+              {c}
+            </span>
+          ))}
         </div>
       </div>
 
-      <div className="footer__bar">
-        <div className="container footer__bar-inner">
-          <p>
-            <Swap
-              d={`© ${year} ${profile.name}. Designed & built with React, Next.js & GSAP.`}
-              m={`© ${year} ${profile.name}`}
-            />
-          </p>
-          <p className="footer__time d-only">Islamabad, PK · Local time {time}</p>
-          <p className="footer__built m-only">Built with React, Next.js &amp; GSAP</p>
-          <a href="#home" className="footer__top">Back to top&nbsp; ↑</a>
-        </div>
+      <div className="container footer__bottom">
+        <span>
+          © {YEAR} {profile.name}
+        </span>
+        <span>
+          Islamabad · <Clock />
+        </span>
+        <span>Built with React &amp; GSAP</span>
       </div>
     </footer>
   )
