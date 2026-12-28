@@ -59,8 +59,8 @@ export default function Navbar() {
           { clipPath: 'circle(0% at calc(100% - 44px) 44px)' },
           { clipPath: 'circle(150% at calc(100% - 44px) 44px)', duration: 1, ease: 'expo.inOut' },
         )
-        .from('.menu__link-inner', { yPercent: 110, stagger: 0.06, duration: 0.9 }, 0.45)
-        .from('.menu__foot > *', { y: 20, opacity: 0, stagger: 0.05, duration: 0.6 }, 0.7)
+        .fromTo('.menu__link-inner', { yPercent: 110 }, { yPercent: 0, stagger: 0.06, duration: 0.9 }, 0.45)
+        .fromTo('.menu__foot > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.6 }, 0.7)
     },
     { scope: menu },
   )
@@ -123,7 +123,7 @@ export default function Navbar() {
         <div className="nav__progress" aria-hidden="true" />
       </header>
 
-      <div ref={menu} id="menu" className="menu" aria-hidden={!open}>
+      <div ref={menu} id="menu" className="menu" aria-hidden={!open} data-lenis-prevent>
         <nav className="menu__links" aria-label="Mobile">
           {navLinks.map((l, i) => (
             <a key={l.href} href={l.href} className="menu__link" onClick={(e) => go(e, l.href)} tabIndex={open ? 0 : -1}>
