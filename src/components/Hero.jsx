@@ -5,7 +5,6 @@ import photo from '../assets/hammad.webp'
 import { heroChips, heroStats, profile } from '../data/content.js'
 import { scrambleTo } from '../lib/scramble.js'
 import { Roll } from './ui.jsx'
-import useFitText from '../hooks/useFitText.js'
 
 const ROLES = ['React interfaces', 'Next.js apps', 'GSAP motion', 'Web3 frontends', 'pixel-perfect UI']
 
@@ -20,7 +19,6 @@ export default function Hero({ ready }) {
   const scope = useRef(null)
   const intro = useRef(null)
   const role = useRef(null)
-  const title = useFitText('.hero__row')
 
   useGSAP(
     () => {
@@ -47,8 +45,11 @@ export default function Hero({ ready }) {
           repeat: -1,
           stagger: { each: 0.5, from: 'random' },
         })
+      })
 
-        // Scroll away: the two name rows slide apart, the portrait drifts and tilts.
+      // Scroll away: the two name rows slide apart, the portrait drifts and tilts.
+      // Desktop only: stacked on smaller screens, the stats would fade before being reached.
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 1101px)', () => {
         gsap
           .timeline({ scrollTrigger: { trigger: scope.current, start: 'top top', end: 'bottom top', scrub: true } })
           .to('.hero__row--1', { xPercent: -12 }, 0)
@@ -87,7 +88,7 @@ export default function Hero({ ready }) {
             Available for freelance &amp; full-time roles
           </p>
 
-          <h1 ref={title} className="hero__title" aria-label={profile.name}>
+          <h1 className="hero__title" aria-label={profile.name}>
             <span className="hero__row hero__row--1" aria-hidden="true">
               <span className="hero__mask">{chars('Muhammad')}</span>
             </span>

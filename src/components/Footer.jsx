@@ -4,14 +4,12 @@ import { useGSAP } from '@gsap/react'
 import { navLinks, profile } from '../data/content.js'
 import { scrollToHash } from '../hooks/useSmoothScroll.js'
 import { Clock, Roll } from './ui.jsx'
-import useFitText from '../hooks/useFitText.js'
 
 const GIANT = 'HAMMAD'
 const YEAR = new Date().getFullYear()
 
 export default function Footer() {
   const scope = useRef(null)
-  const giant = useFitText('.footer__giant-inner')
 
   useGSAP(
     () => {
@@ -46,7 +44,7 @@ export default function Footer() {
         </button>
       </div>
 
-      <div ref={giant} className="footer__giant" aria-hidden="true">
+      <div className="footer__giant" aria-hidden="true">
         <div className="footer__giant-inner">
           {[...GIANT].map((c, i) => (
             <span key={i} className="footer__char">

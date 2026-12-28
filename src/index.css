@@ -35,6 +35,8 @@
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   color-scheme: dark;
 }
 
@@ -231,7 +233,8 @@ em {
   display: flex;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(64px, 16vw, 240px);
+  /* The word is ~7.95em wide, so 12vw always fits the screen. */
+  font-size: min(12vw, 240px);
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
@@ -743,6 +746,7 @@ button:hover .roll > span {
 
 .hero__copy {
   position: relative;
+  container-type: inline-size;
   z-index: 2;
 }
 
@@ -763,7 +767,8 @@ button:hover .roll > span {
   margin: 28px 0 24px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(56px, 9.6vw, 156px);
+  /* The widest line is ~6.6em, so 14.8cqw always fits the column. */
+  font-size: min(9.6vw, 14.8cqw, 156px);
   line-height: 0.88;
   letter-spacing: -0.05em;
 }
@@ -1101,7 +1106,8 @@ button:hover .roll > span {
 .marquee {
   position: relative;
   padding: clamp(40px, 6vw, 80px) 0;
-  overflow: hidden;
+  /* Clip sideways only, so the lime glow fades out instead of being cut off. */
+  overflow-x: clip;
 }
 
 .marquee__band {
@@ -2196,7 +2202,7 @@ button:hover .roll > span {
 .contact__email-text {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(24px, 4vw, 56px);
+  font-size: clamp(24px, 3.7vw, 56px);
   letter-spacing: -0.04em;
   word-break: break-all;
   background: linear-gradient(90deg, var(--lime), var(--lime)) left bottom / 0% 100% no-repeat, none;
@@ -2354,7 +2360,8 @@ button:hover .roll > span {
   margin-top: 40px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 23.5vw;
+  /* The word is ~7.7em wide, so this fills the screen edge to edge. */
+  font-size: 12.6vw;
   line-height: 0.8;
   letter-spacing: -0.06em;
 }
@@ -2392,8 +2399,25 @@ button:hover .roll > span {
     display: block;
   }
 
+  .nav.is-scrolled:not(.is-open) {
+    padding-bottom: 12px;
+    background: rgb(7 7 11 / 0.8);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .menu {
+    overflow-y: auto;
+    gap: 40px;
+  }
+
+  /* minmax(0, …) keeps the nowrap title from stretching the column past the screen. */
   .hero__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__title {
+    font-size: min(14.8cqw, 120px);
   }
 
   .hero__visual {
@@ -2407,7 +2431,7 @@ button:hover .roll > span {
   }
 
   .journey__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .journey__aside {
@@ -2483,7 +2507,7 @@ button:hover .roll > span {
   }
 
   .contact__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .orbit-cta {
@@ -2510,10 +2534,10 @@ button:hover .roll > span {
   }
 
   .hero__seal {
-    width: 96px;
-    height: 96px;
-    top: -30px;
-    right: -26px;
+    width: 88px;
+    height: 88px;
+    top: -32px;
+    right: -20px;
   }
 
   .hero__badge {
@@ -2526,12 +2550,21 @@ button:hover .roll > span {
     height: 20px;
   }
 
-  .hero__badge--1 { left: -12%; }
-  .hero__badge--2 { right: -12%; }
-  .hero__badge--3 { left: -8%; }
+  /* Kept inside the gutters and clear of the face. */
+  .hero__badge--1 { top: 51%; left: -7%; }
+  .hero__badge--2 { top: 37%; right: -7%; }
+  .hero__badge--3 { bottom: 23%; left: -4%; }
+
+  .portrait__tag {
+    top: 16px;
+    bottom: auto;
+    left: 16px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
 
   .hero__card {
-    right: -6%;
+    right: -5%;
     padding: 12px 14px;
   }
 
@@ -2567,6 +2600,25 @@ button:hover .roll > span {
     border-radius: 28px;
   }
 
+  .marquee__band--lime {
+    margin-top: -6px;
+  }
+
+  /* “something” is ~7.7em wide and the email ~17.3em: both fit on one line. */
+  .contact__title {
+    font-size: min(11vw, 57px);
+    line-height: 1;
+  }
+
+  .scard__title {
+    font-size: min(9.2vw, 36px);
+  }
+
+  .contact__email-text {
+    font-size: 4.9vw;
+    white-space: nowrap;
+  }
+
   .footer__top {
     flex-direction: column;
   }
@@ -2574,6 +2626,24 @@ button:hover .roll > span {
   .footer__bottom {
     flex-direction: column;
     gap: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .portrait__tag {
+    left: 10px;
+    gap: 6px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .hero__seal {
+    width: 72px;
+    height: 72px;
+  }
+
+  .hero__card {
+    bottom: -44px;
   }
 }
 
@@ -2591,7 +2661,6 @@ button:hover .roll > span {
   }
 }
 
-/* Fitted to the viewport width by useFitText. */
 .footer__giant-inner {
   display: flex;
   width: max-content;
